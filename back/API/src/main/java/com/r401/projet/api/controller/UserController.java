@@ -1,0 +1,41 @@
+package com.r401.projet.api.controller;
+
+import com.r401.projet.api.dto.UserDTO;
+import com.r401.projet.api.model.UserData;
+import com.r401.projet.api.service.UserService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/user")
+public class UserController {
+    @Autowired
+    private UserService userService;
+
+    /** GET MAPPING **/
+    @GetMapping("/all")
+    public ResponseEntity<List<UserData>> getAllUsers() {
+        List<UserData> users = userService.getUsers();
+        if(users.isEmpty())
+            return ResponseEntity.noContent().build();
+        else
+            return ResponseEntity.ok(users);
+
+    }
+
+    /** POST MAPPING **/
+    @PostMapping("/create")
+    public ResponseEntity<UserData> createUser(@RequestBody UserDTO dto) {
+        try {
+            UserData newUser = userService.createUser(dto);
+            return ResponseEntity.status(HttpStatus.CREATED).body(newUser);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(null);
+        }
+    }
+
+}
