@@ -1,6 +1,7 @@
 package com.r401.projet.api.controller;
 
-import com.r401.projet.api.dto.UserDTO;
+import com.r401.projet.api.dto.user.UserDTO;
+import com.r401.projet.api.dto.user.UserLoginDTO;
 import com.r401.projet.api.model.UserData;
 import com.r401.projet.api.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,6 +38,16 @@ public class UserController {
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(null);
         }
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<UserData> login(@RequestBody UserLoginDTO dto) {
+        UserData user = userService.loginUser(dto);
+
+        if (user == null)
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        else
+            return ResponseEntity.ok(user);
     }
 
 }
