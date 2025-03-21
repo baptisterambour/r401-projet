@@ -1,8 +1,6 @@
-package com.r401.projet.api.dto;
+package com.r401.projet.api.dto.user;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter
