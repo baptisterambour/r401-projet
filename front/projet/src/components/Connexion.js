@@ -3,7 +3,7 @@ import axios from "axios";
 
 const DEFAULT_TASKS_URL = "http://localhost:8080/user"
 
-export default function CreateUser() {
+export default function Connexion() {
     const [field, setField] = useState('');
     const [password, setPassword] = useState('');
 
@@ -27,7 +27,7 @@ export default function CreateUser() {
             <form onSubmit={handleSubmit} className="space-y-4 max-w-md mx-auto bg-white p-6 rounded shadow-md">
                 <input type="text" id="field" value={field} onChange={(e) => setField(e.target.value)} placeholder="Nom d'utilisateur ou email" className="border p-2 w-full mb-2" required />
                 <input type="password" id="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mot de passe" className="border p-2 w-full mb-2" required />
-                <button type="submit" className="bg-green-500 text-white px-4 py-2 rounded">
+                <button type="submit" className="bg-blue-500 text-white px-4 py-2 rounded">
                     Se connecter
                 </button>
             </form>
