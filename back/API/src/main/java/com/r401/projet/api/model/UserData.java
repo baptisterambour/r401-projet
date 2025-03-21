@@ -8,11 +8,13 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 
+import java.io.Serializable;
+
 @Entity
 @Data
 @ToString
 @NoArgsConstructor
-public class UserData {
+public class UserData implements Serializable { // à expliquer
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
