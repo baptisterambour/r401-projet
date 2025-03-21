@@ -44,6 +44,8 @@ public class UserController {
     public ResponseEntity<UserData> login(@RequestBody UserLoginDTO dto) {
         UserData user = userService.loginUser(dto);
 
+        //TODO faire la différence entre l'utilisateur n'existe pas et ce n'est pas le bon mdp
+
         if (user == null)
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         else

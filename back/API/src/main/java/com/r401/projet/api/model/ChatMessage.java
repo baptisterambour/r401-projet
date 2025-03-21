@@ -18,14 +18,15 @@ public class ChatMessage {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "sender_id", nullable = false)
+    @JoinColumn(name = "sender_id", nullable = false,referencedColumnName = "id")
     @JsonBackReference
     private UserData sender;
 
-    @JoinColumn(name = "receiver_id", nullable = false)
+    @ManyToOne
+    @JoinColumn(name = "receiver_id", nullable = false,referencedColumnName = "id")
     @JsonBackReference
     private UserData receiver;
 
     private String content;
-    private LocalDateTime timestamp = LocalDateTime.now();;
+    private LocalDateTime timestamp = LocalDateTime.now();
 }
