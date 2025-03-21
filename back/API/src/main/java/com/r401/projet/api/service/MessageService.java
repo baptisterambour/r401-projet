@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -43,6 +44,48 @@ public class MessageService {
             return null;
 
         Optional<List<ChatMessage>> message = messageRepository.findChatMessageBySenderId(user.get().getId());
+        return message.orElse(null);
+    }
+
+    public List<String> getUsersConvoByUser(String username) {
+        Optional<UserData> userMabye = userRepository.findByUsername(username);
+
+        if(userMabye.isEmpty())
+            return null;
+
+        UserData user = userMabye.get();
+
+        Optional<List<UserData>> users = messageRepository.findDistinctUsersByMessagesWithUserOrdered(user.getId());
+
+        if(users.isEmpty())
+            return null;
+        else {
+            List<String> usernames = new ArrayList<>();
+
+            for(UserData userData : users.get()) {
+                usernames.add(userData.getUsername());
+            }
+
+            return usernames;
+        }
+    }
+
+    public List<ChatMessage> getMessagesByUsers(String username1, String username2) {
+        Optional<UserData> user1Maybe = userRepository.findByUsername(username1);
+        Optional<UserData> user2Maybe = userRepository.findByUsername(username2);
+
+        if(user1Maybe.isEmpty())
+            return null;
+
+        UserData user1 = user1Maybe.get();
+
+        if(user2Maybe.isEmpty())
+            return null;
+
+        UserData user2 = user2Maybe.get();
+
+        Optional<List<ChatMessage>> message = messageRepository.findMessagesBetweenUsers(user1.getId(),user2.getId());
+
         return message.orElse(null);
     }
 }
