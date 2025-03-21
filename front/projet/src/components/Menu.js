@@ -37,7 +37,7 @@ export default function Menu() {
                     Créer un compte
                 </button>
 
-                {showConnexion && <Connexion />}
+                {showConnexion && <Connexion onLogin={handleLogin}/>}
                 {showAccountCreation && <CreateUser />}
             </>
         )}

@@ -19,6 +19,8 @@ export default function Connexion({ onLogin }) {
         try {
             const response = await axios.post(`${DEFAULT_TASKS_URL}/login`, connexionData);
             if (response.status === 200) {
+                const { username } = response.data;
+                document.cookie = `username=${username}; expires=Fri, 31 Dec 2025 23:59:59 GMT; path=/`;
                 onLogin();
             }
         } catch (error) {
