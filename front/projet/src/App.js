@@ -1,10 +1,12 @@
 import './App.css';
-import CreateUser from './components/CreateUser';
+import Menu from './components/Menu';
 
 function App() {
+
   return (
     <div className="App">
-      <CreateUser />
+      <h1>PROJET - R401</h1>
+      <Menu />
     </div>
   );
 }
