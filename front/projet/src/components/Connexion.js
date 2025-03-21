@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 
-const DEFAULT_TASKS_URL = "http://134.59.27.73:8080/user"
+const DEFAULT_TASKS_URL = "http://localhost:8080/user"
 
-export default function Connexion() {
+export default function Connexion({ onLogin }) {
     const [usernameOrEmail, setField] = useState('');
     const [password, setPassword] = useState('');
     const [showWrongAttribute, setShowWrongAttribute] = useState(false);
@@ -17,9 +17,11 @@ export default function Connexion() {
         };
 
         try {
-            await axios.post(`${DEFAULT_TASKS_URL}/login`, connexionData);
+            const response = await axios.post(`${DEFAULT_TASKS_URL}/login`, connexionData);
+            if (response.status === 200) {
+                onLogin();
+            }
         } catch (error) {
-            console.error("Error creating user:", error);
             setShowWrongAttribute(true);
         }
     };
