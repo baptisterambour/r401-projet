@@ -1,0 +1,105 @@
+package com.r401.projet.api.service;
+
+import com.r401.projet.api.dto.message.ChatMessageDTO;
+import com.r401.projet.api.model.ChatMessage;
+import com.r401.projet.api.model.UserData;
+import com.r401.projet.api.repository.MessageRepository;
+import com.r401.projet.api.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+public class MessageService {
+    private final MessageRepository messageRepository;
+    private final UserRepository userRepository;
+    private final SimpMessagingTemplate messagingTemplate;
+
+    public void sendMessage(String senderUsername, String receiverUsername, String content) {
+        UserData sender = userRepository.findByUsername(senderUsername)
+                .orElseThrow(() -> new RuntimeException("Sender not found"));
+        UserData receiver = userRepository.findByUsername(receiverUsername)
+                .orElseThrow(() -> new RuntimeException("Receiver not found"));
+
+        ChatMessage message = new ChatMessage();
+        message.setSender(sender);
+        message.setReceiver(receiver);
+        message.setContent(content);
+        messageRepository.save(message);
+
+        // Envoi via WebSocket
+        messagingTemplate.convertAndSendToUser(
+                receiverUsername, "/queue/private-messages", message
+        );
+    }
+
+    public List<ChatMessage> getMessages(String username) {
+        Optional<UserData> user = userRepository.findByUsername(username);
+
+        if(user.isEmpty())
+            return null;
+
+        Optional<List<ChatMessage>> message = messageRepository.findChatMessageBySenderId(user.get().getId());
+        return message.orElse(null);
+    }
+
+    public List<String> getUsersConvoByUser(String username) {
+        Optional<UserData> userMabye = userRepository.findByUsername(username);
+
+        if(userMabye.isEmpty())
+            return null;
+
+        UserData user = userMabye.get();
+
+        Optional<List<UserData>> users = messageRepository.findDistinctUsersByMessagesWithUserOrdered(user.getId());
+
+        if(users.isEmpty())
+            return null;
+        else {
+            List<String> usernames = new ArrayList<>();
+
+            for(UserData userData : users.get()) {
+                usernames.add(userData.getUsername());
+            }
+
+            return usernames;
+        }
+    }
+
+    public List<ChatMessageDTO> getMessagesByUsers(String username1, String username2) {
+        Optional<UserData> user1Maybe = userRepository.findByUsername(username1);
+        Optional<UserData> user2Maybe = userRepository.findByUsername(username2);
+
+        if(user1Maybe.isEmpty() || user2Maybe.isEmpty()) {
+            return null;
+        }
+
+        UserData user1 = user1Maybe.get();
+        UserData user2 = user2Maybe.get();
+
+        Optional<List<ChatMessage>> messageList = messageRepository.findMessagesBetweenUsers(user1.getId(), user2.getId());
+
+        if (messageList.isEmpty()) {
+            return null;
+        }
+
+        List<ChatMessageDTO> messageDTOList = new ArrayList<>();
+
+        for (ChatMessage message : messageList.get()) {
+            ChatMessageDTO dto = new ChatMessageDTO();
+            dto.setContent(message.getContent());
+            dto.setSender(message.getSender().getUsername());
+            dto.setReceiver(message.getReceiver().getUsername());
+            dto.setTimestamp(message.getTimestamp().toString());
+
+            messageDTOList.add(dto);
+        }
+
+        return messageDTOList;
+    }
+}
