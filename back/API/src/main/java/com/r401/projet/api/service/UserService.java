@@ -21,6 +21,11 @@ public class UserService {
     }
 
     public UserData createUser(UserDTO dto) throws RuntimeException {
+
+        if(userRepository.findByUsername(dto.getUsername()).isPresent() || userRepository.findByEmail(dto.getEmail()).isPresent())
+            throw new RuntimeException("L'utilisateur existe déjà");
+
+
         UserData user = new UserData();
         if(dto.getEmail() != null && dto.getUsername() != null && dto.getPassword() != null) {
             user.setEmail(dto.getEmail());
