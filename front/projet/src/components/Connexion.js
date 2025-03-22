@@ -3,7 +3,7 @@ import axios from "axios";
 
 const DEFAULT_TASKS_URL = "http://localhost:8080/user"
 
-export default function Connexion() {
+export default function Connexion({ onLogin }) {
     const [usernameOrEmail, setField] = useState('');
     const [password, setPassword] = useState('');
     const [showWrongAttribute, setShowWrongAttribute] = useState(false);
@@ -17,7 +17,12 @@ export default function Connexion() {
         };
 
         try {
-            await axios.post(`${DEFAULT_TASKS_URL}/login`, connexionData);
+            const response = await axios.post(`${DEFAULT_TASKS_URL}/login`, connexionData);
+            if (response.status === 200) {
+                const { username } = response.data;
+                document.cookie = `username=${username}; expires=Fri, 31 Dec 2025 23:59:59 GMT; path=/`;
+                onLogin();
+            }
         } catch (error) {
             setShowWrongAttribute(true);
         }
