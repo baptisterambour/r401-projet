@@ -52,11 +52,11 @@ public class MessageController {
     }
 
     @GetMapping("/of/{user1}/with/{user2}")
-    public ResponseEntity<List<ChatMessage>> getMessagesByUser(@PathVariable String user1, @PathVariable String user2) {
-        List<ChatMessage> messages = messageService.getMessagesByUsers(user1, user2);
-        if(messages == null) {
+    public ResponseEntity<List<ChatMessageDTO>> getMessagesByUser(@PathVariable String user1, @PathVariable String user2) {
+        List<ChatMessageDTO> messages = messageService.getMessagesByUsers(user1, user2);
+        if (messages == null) {
             return ResponseEntity.notFound().build();
-        }else{
+        } else {
             return ResponseEntity.ok().body(messages);
         }
     }

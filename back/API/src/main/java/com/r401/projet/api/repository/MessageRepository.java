@@ -24,13 +24,13 @@ public interface MessageRepository extends JpaRepository<ChatMessage, Long> {
     """)
     Optional<List<UserData>> findDistinctUsersByMessagesWithUserOrdered(@Param("userId") Long userId);
     @Query("""
-        SELECT m 
+        SELECT m, m.sender, m.receiver 
         FROM ChatMessage m 
         JOIN FETCH m.sender 
         JOIN FETCH m.receiver 
         WHERE (m.sender.id = :userId1 AND m.receiver.id = :userId2) 
            OR (m.sender.id = :userId2 AND m.receiver.id = :userId1) 
-        ORDER BY m.timestamp DESC
+        ORDER BY m.timestamp ASC
     """)
     Optional<List<ChatMessage>> findMessagesBetweenUsers(@Param("userId1") Long userId1, @Param("userId2") Long userId2);
 

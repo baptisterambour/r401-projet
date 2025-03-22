@@ -1,5 +1,6 @@
 package com.r401.projet.api.service;
 
+import com.r401.projet.api.dto.message.ChatMessageDTO;
 import com.r401.projet.api.model.ChatMessage;
 import com.r401.projet.api.model.UserData;
 import com.r401.projet.api.repository.MessageRepository;
@@ -70,22 +71,35 @@ public class MessageService {
         }
     }
 
-    public List<ChatMessage> getMessagesByUsers(String username1, String username2) {
+    public List<ChatMessageDTO> getMessagesByUsers(String username1, String username2) {
         Optional<UserData> user1Maybe = userRepository.findByUsername(username1);
         Optional<UserData> user2Maybe = userRepository.findByUsername(username2);
 
-        if(user1Maybe.isEmpty())
+        if(user1Maybe.isEmpty() || user2Maybe.isEmpty()) {
             return null;
+        }
 
         UserData user1 = user1Maybe.get();
-
-        if(user2Maybe.isEmpty())
-            return null;
-
         UserData user2 = user2Maybe.get();
 
-        Optional<List<ChatMessage>> message = messageRepository.findMessagesBetweenUsers(user1.getId(),user2.getId());
+        Optional<List<ChatMessage>> messageList = messageRepository.findMessagesBetweenUsers(user1.getId(), user2.getId());
 
-        return message.orElse(null);
+        if (messageList.isEmpty()) {
+            return null;
+        }
+
+        List<ChatMessageDTO> messageDTOList = new ArrayList<>();
+
+        for (ChatMessage message : messageList.get()) {
+            ChatMessageDTO dto = new ChatMessageDTO();
+            dto.setContent(message.getContent());
+            dto.setSender(message.getSender().getUsername());
+            dto.setReceiver(message.getReceiver().getUsername());
+            dto.setTimestamp(message.getTimestamp().toString());
+
+            messageDTOList.add(dto);
+        }
+
+        return messageDTOList;
     }
 }
