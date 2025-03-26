@@ -60,4 +60,14 @@ public class MessageController {
             return ResponseEntity.ok().body(messages);
         }
     }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<ChatMessageDTO>> searchMessages(@RequestParam String keyword) {
+        List<ChatMessageDTO> messages = messageService.searchMessagesByKeyword(keyword);
+        if (messages.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        } else {
+            return ResponseEntity.ok(messages);
+        }
+    }
 }
