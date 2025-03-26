@@ -68,17 +68,28 @@ export default function Home() {
     };
 
     const handleSearchMessages = async () => {
-        if (!searchTerm.trim()) return;
-
+        if (!searchTerm.trim()) {
+            setSearchResults([]);
+            return;
+        }
+    
         try {
             const response = await axios.get(`${DEFAULT_TASKS_URL}/messages/search?keyword=${searchTerm}`);
             if (response.status === 200) {
-                setSearchResults(response.data);
+                if (response.data.length === 0) {
+                    setSearchResults([]);
+                } else {
+                    setSearchResults(response.data);
+                }
             }
         } catch (error) {
-            console.error("Erreur lors de la recherche des messages", error);
+            if (error.response && error.response.status === 404) {
+                setSearchResults([]); 
+            } else {
+                console.error("Erreur lors de la recherche des messages", error);
+            }
         }
-    };
+    };           
 
     const formatMessages = (messages) => {
         if (!messages.length) return [];
@@ -130,23 +141,25 @@ export default function Home() {
         <div className="home-container">
             <div className="left-column">
                 <p>Vous êtes connecté, {username}!</p>
-                <h3>Utilisateurs :</h3>
-                {users.length > 0 ? (
-                    <ul>
-                        {users.filter(user => user.username !== username).map((user, index) => (
-                            <li key={index}>
-                                <button onClick={() => handleUserClick(user)}>
-                                    {user.username}
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
-                ) : (
-                    <p>Aucun utilisateur trouvé.</p>
-                )}
 
-                {/* Barre de recherche de messages */}
-                <div className="search-container">
+                <div className="users-section">
+                    <h3>Utilisateurs :</h3>
+                    {users.length > 0 ? (
+                        <ul>
+                            {users.filter(user => user.username !== username).map((user, index) => (
+                                <li key={index}>
+                                    <button onClick={() => handleUserClick(user)}>
+                                        {user.username}
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <p>Aucun utilisateur trouvé.</p>
+                    )}
+                </div>
+
+                <div className="search-section">
                     <input
                         type="text"
                         placeholder="Rechercher un message..."
@@ -156,29 +169,30 @@ export default function Home() {
                     <button onClick={handleSearchMessages}>Rechercher</button>
                 </div>
 
-                {/* Affichage des résultats de recherche */}
-                {searchResults.length > 0 && (
+                {searchResults.length > 0 ? (
                     <div className="search-results">
                         <h4>Résultats de recherche :</h4>
-                        <ul>
-                            {formatMessages(searchResults).map((item, index) =>
-                                item.type === "date" ? (
-                                    <li key={index} className="date-separator">
-                                        <strong>{item.content}</strong>
-                                    </li>
-                                ) : (
-                                    <li key={index} className={`message-item ${item.className}`}>
-                                        <strong>{item.sender === username ? "Moi" : item.sender} → {item.receiver}</strong>
-                                        <p>{item.content} <span className="message-time">{item.time}</span></p>
-                                        <hr />
-                                    </li>
-                                )
-                            )}
-                        </ul>
+                        <div className="search-results-container">
+                            <ul>
+                                {formatMessages(searchResults).map((item, index) =>
+                                    item.type === "date" ? (
+                                        <li key={index} className="date-separator">
+                                            <strong>{item.content}</strong>
+                                        </li>
+                                    ) : (
+                                        <div className="message">
+                                        <li key={index} className={`message-item ${item.className}`}>
+                                            <strong>{item.sender === username ? "Moi" : item.sender} → {item.receiver === username ? "Moi" : item.receiver}</strong>
+                                            <p>{item.content} <span className="message-time">{item.time}</span></p>
+                                        </li>
+                                        </div>
+                                    )
+                                )}
+                            </ul>
+                        </div>
                     </div>
-                )}
+                ) : (<p>Aucun message trouvé.</p>)}
             </div>
-
             <div className="right-column">
                 {selectedUser ? (
                     <div>
