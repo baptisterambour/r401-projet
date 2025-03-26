@@ -9,11 +9,11 @@ export default function Home() {
     const [messages, setMessages] = useState([]);
     const [selectedUser, setSelectedUser] = useState(null);
     const [newMessage, setNewMessage] = useState("");
+    const [searchTerm, setSearchTerm] = useState("");
+    const [searchResults, setSearchResults] = useState([]);
     const messagesEndRef = useRef(null);
     const messagesContainerRef = useRef(null);
-    const [isUserAtBottom, setIsUserAtBottom] = useState(true);
 
-    // Fonction pour récupérer le nom d'utilisateur depuis les cookies
     const getCookie = (name) => {
         const value = `; ${document.cookie}`;
         const parts = value.split(`; ${name}=`);
@@ -21,20 +21,12 @@ export default function Home() {
         return null;
     };
 
-    // Vérifier si l'utilisateur est en bas de la conversation
-    const checkIfUserAtBottom = () => {
-        if (messagesContainerRef.current) {
-            const { scrollTop, scrollHeight, clientHeight } = messagesContainerRef.current;
-            setIsUserAtBottom(scrollTop + clientHeight === scrollHeight);
-        }
-    };
-
     useEffect(() => {
         const usernameFromCookie = getCookie('username');
         if (usernameFromCookie) {
             setUsername(usernameFromCookie);
         }
-        fetchUsers(); // Récupérer la liste des utilisateurs
+        fetchUsers();
     }, []);
 
     const fetchUsers = async () => {
@@ -59,26 +51,6 @@ export default function Home() {
         }
     };
 
-    useEffect(() => {
-        if (selectedUser) {
-            const intervalId = setInterval(() => {
-                fetchMessages(selectedUser.username);
-                checkIfUserAtBottom(); // Vérifier si l'utilisateur est en bas
-            }, 500);
-
-            return () => clearInterval(intervalId); // Clean-up
-        }
-
-        return () => {};
-    }, [selectedUser]);
-
-    // Scroll automatique uniquement si l'utilisateur est en bas de la page
-    useEffect(() => {
-        if (isUserAtBottom && messagesEndRef.current) {
-            messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
-        }
-    }, [messages, isUserAtBottom]); // Scroller uniquement si l'utilisateur est en bas
-
     const handleSendMessage = async () => {
         if (!newMessage.trim()) return;
 
@@ -88,12 +60,36 @@ export default function Home() {
                 receiver: selectedUser.username,
                 content: newMessage
             });
-            setNewMessage(""); // Réinitialiser l'input
-            fetchMessages(selectedUser.username); // Recharger les messages
+            setNewMessage("");
+            fetchMessages(selectedUser.username);
         } catch (error) {
             console.error("Erreur lors de l'envoi du message", error);
         }
     };
+
+    const handleSearchMessages = async () => {
+        if (!searchTerm.trim()) {
+            setSearchResults([]);
+            return;
+        }
+    
+        try {
+            const response = await axios.get(`${DEFAULT_TASKS_URL}/messages/search?keyword=${searchTerm}`);
+            if (response.status === 200) {
+                if (response.data.length === 0) {
+                    setSearchResults([]);
+                } else {
+                    setSearchResults(response.data);
+                }
+            }
+        } catch (error) {
+            if (error.response && error.response.status === 404) {
+                setSearchResults([]); 
+            } else {
+                console.error("Erreur lors de la recherche des messages", error);
+            }
+        }
+    };           
 
     const formatMessages = (messages) => {
         if (!messages.length) return [];
@@ -117,17 +113,17 @@ export default function Home() {
                 year: "numeric",
             });
 
-            // Ajouter une ligne de séparation si la date change
             if (formattedDate !== lastDate) {
                 formattedMessages.push({ type: "date", content: isToday ? "Aujourd'hui" : formattedDate });
                 lastDate = formattedDate;
             }
 
-            // Déterminer si c'est l'utilisateur connecté ou l'autre utilisateur
             const messageClass = message.sender === username ? "sent" : "received";
             formattedMessages.push({
                 type: "message",
                 content: message.content,
+                sender: message.sender,
+                receiver: message.receiver,
                 time,
                 className: messageClass
             });
@@ -145,28 +141,64 @@ export default function Home() {
         <div className="home-container">
             <div className="left-column">
                 <p>Vous êtes connecté, {username}!</p>
-                <h3>Utilisateurs :</h3>
-                {users.length > 0 ? (
-                    <ul>
-                        {users.filter(user => user.username !== username).map((user, index) => (
-                            <li key={index}>
-                                <button onClick={() => handleUserClick(user)}>
-                                    {user.username}
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
-                ) : (
-                    <p>Aucun utilisateur trouvé.</p>
-                )}
-            </div>
 
+                <div className="users-section">
+                    <h3>Utilisateurs :</h3>
+                    {users.length > 0 ? (
+                        <ul>
+                            {users.filter(user => user.username !== username).map((user, index) => (
+                                <li key={index}>
+                                    <button onClick={() => handleUserClick(user)}>
+                                        {user.username}
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <p>Aucun utilisateur trouvé.</p>
+                    )}
+                </div>
+
+                <div className="search-section">
+                    <input
+                        type="text"
+                        placeholder="Rechercher un message..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                    />
+                    <button onClick={handleSearchMessages}>Rechercher</button>
+                </div>
+
+                {searchResults.length > 0 ? (
+                    <div className="search-results">
+                        <h4>Résultats de recherche :</h4>
+                        <div className="search-results-container">
+                            <ul>
+                                {formatMessages(searchResults).map((item, index) =>
+                                    item.type === "date" ? (
+                                        <li key={index} className="date-separator">
+                                            <strong>{item.content}</strong>
+                                        </li>
+                                    ) : (
+                                        <div className="message">
+                                        <li key={index} className={`message-item ${item.className}`}>
+                                            <strong>{item.sender === username ? "Moi" : item.sender} → {item.receiver === username ? "Moi" : item.receiver}</strong>
+                                            <p>{item.content} <span className="message-time">{item.time}</span></p>
+                                        </li>
+                                        </div>
+                                    )
+                                )}
+                            </ul>
+                        </div>
+                    </div>
+                ) : (<p>Aucun message trouvé.</p>)}
+            </div>
             <div className="right-column">
                 {selectedUser ? (
                     <div>
                         <h3>Conversation avec {selectedUser.username} :</h3>
                         {messages.length > 0 ? (
-                            <ul className="messages-container" ref={messagesContainerRef} onScroll={checkIfUserAtBottom}>
+                            <ul className="messages-container" ref={messagesContainerRef}>
                                 {formatMessages(messages).map((item, index) =>
                                     item.type === "date" ? (
                                         <li key={index} className="date-separator">
@@ -178,13 +210,12 @@ export default function Home() {
                                         </li>
                                     )
                                 )}
-                                <div ref={messagesEndRef} /> {/* Scroll automatique */}
+                                <div ref={messagesEndRef} />
                             </ul>
                         ) : (
                             <p>Aucun message.</p>
                         )}
 
-                        {/* Input et bouton pour envoyer un message */}
                         <div className="message-input">
                             <input
                                 type="text"
