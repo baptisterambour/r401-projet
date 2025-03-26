@@ -34,4 +34,13 @@ public interface MessageRepository extends JpaRepository<ChatMessage, Long> {
     """)
     Optional<List<ChatMessage>> findMessagesBetweenUsers(@Param("userId1") Long userId1, @Param("userId2") Long userId2);
 
+    @Query("""
+        SELECT m, m.sender, m.receiver 
+        FROM ChatMessage m 
+        JOIN FETCH m.sender 
+        JOIN FETCH m.receiver 
+        WHERE LOWER(m.content) LIKE LOWER(CONCAT('%', :keyword, '%')) 
+        ORDER BY m.timestamp DESC
+    """)
+    Optional<List<ChatMessage>> findMessagesByContent(@Param("keyword") String keyword);
 }

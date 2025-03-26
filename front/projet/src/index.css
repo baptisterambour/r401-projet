@@ -1,14 +1,10 @@
-/* ========================== */
-/* 🎨 Style spécifique pour Home */
-/* ========================== */
-
 .home-container {
   display: flex;
   width: 100%;
-  height: calc(100vh - 60px); /* Ajuste en fonction de la hauteur du menu */
+  height: calc(100vh - 60px);
 }
 
-/* === Colonne gauche : Liste des utilisateurs === */
+/* Colonne gauche : Liste des utilisateurs */
 .left-column {
   width: 30%;
   background-color: #f4f4f4;
@@ -17,17 +13,17 @@
   overflow-y: auto;
 }
 
-/* === Colonne droite : Conversation === */
+/* Colonne droite : Conversation */
 .right-column {
   display: flex;
   flex-direction: column;
   height: 100%;
   position: relative;
-  width: 70%; /* Augmenter la largeur de la colonne de droite */
-  padding: 15px; /* Ajouter un peu de padding pour aérer */
+  width: 70%;
+  padding: 15px;
 }
 
-/* === Messages === */
+/* Messages */
 .messages-container {
   flex-grow: 1;
   overflow-y: auto;
@@ -48,7 +44,7 @@
   max-width: 80%;
 }
 
-/* Messages envoyés par l'utilisateur */
+/* Messages envoyés */
 .sent {
   background-color: #3498db;
   color: white;
@@ -58,7 +54,7 @@
   margin-left: auto;
 }
 
-/* Messages reçus par l'utilisateur */
+/* Messages reçus */
 .received {
   background-color: #ecf0f1;
   color: black;
@@ -68,7 +64,7 @@
   margin-right: auto;
 }
 
-/* === Zone de saisie du message === */
+/* Zone de saisie */
 .message-input {
   position: absolute;
   bottom: 0;
@@ -98,12 +94,14 @@
   cursor: pointer;
   border-radius: 5px;
   font-size: 16px;
+  transition: background-color 0.3s ease;
 }
 
 .message-input button:hover {
   background-color: #27ae60;
 }
 
+/* Séparateurs */
 .date-separator {
   text-align: center;
   font-weight: bold;
@@ -114,4 +112,76 @@
 .message-time {
   font-size: 0.8em;
   color: #555;
+}
+
+.message {
+  border-bottom: 1px solid rgb(69, 64, 64);
+}
+
+.search-results .date-separator {
+  border-top: 4px solid rgb(60, 123, 138);
+}
+
+/* Résultats de recherche */
+.search-results-container {
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  padding: 5px;
+  background: #f9f9f9;
+}
+
+/* Section recherche */
+.search-section {
+  border-top: 2px solid black;
+  margin-top: 20px;
+}
+
+.search-section input {
+  width: 100%;
+  padding: 10px;
+  border: 2px solid #ccc;
+  border-radius: 5px;
+  font-size: 16px;
+  outline: none;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.search-section button {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 5px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.1s ease;
+}
+
+/* Liste des utilisateurs */
+.users-section {
+  overflow: auto;
+}
+
+.users-section ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.users-section li {
+  margin-bottom: 8px;
+}
+
+.users-section button {
+  width: 100%;
+  background: #f8f9fa;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: left;
 }

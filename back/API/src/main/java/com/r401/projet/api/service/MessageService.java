@@ -102,4 +102,25 @@ public class MessageService {
 
         return messageDTOList;
     }
+
+    public List<ChatMessageDTO> searchMessagesByKeyword(String keyword) {
+        Optional<List<ChatMessage>> messages = messageRepository.findMessagesByContent(keyword);
+
+        if (messages.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        List<ChatMessageDTO> messageDTOList = new ArrayList<>();
+
+        for (ChatMessage message : messages.get()) {
+            ChatMessageDTO dto = new ChatMessageDTO();
+            dto.setContent(message.getContent());
+            dto.setSender(message.getSender().getUsername());
+            dto.setReceiver(message.getReceiver().getUsername());
+            dto.setTimestamp(message.getTimestamp().toString());
+            messageDTOList.add(dto);
+        }
+
+        return messageDTOList;
+    }
 }
