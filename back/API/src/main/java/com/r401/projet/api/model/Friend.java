@@ -8,6 +8,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 
+/**
+ * Représente une relation d'amitié entre deux utilisateurs.
+ * Cette classe permet de gérer les connexions entre utilisateurs dans le système.
+ */
 @Entity
 @Data
 @NoArgsConstructor
@@ -19,11 +23,13 @@ public class Friend {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /** Premier utilisateur dans la relation d'amitié */
     @ManyToOne
     @JoinColumn(name = "friendone_id", nullable = false, referencedColumnName = "id")
     @JsonBackReference
     private UserData friendOne;
 
+    /** Deuxième utilisateur dans la relation d'amitié */
     @ManyToOne
     @JoinColumn(name = "friendtwo_id",nullable = false,referencedColumnName = "id")
     @JsonManagedReference

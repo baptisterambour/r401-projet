@@ -11,6 +11,7 @@ export default function Home() {
     const [newMessage, setNewMessage] = useState("");
     const [searchTerm, setSearchTerm] = useState("");
     const [searchResults, setSearchResults] = useState([]);
+    const [isUserAtBottom, setIsUserAtBottom] = useState(true);
     const messagesEndRef = useRef(null);
     const messagesContainerRef = useRef(null);
 
@@ -21,6 +22,13 @@ export default function Home() {
         return null;
     };
 
+    const checkIfUserAtBottom = () => {
+        if (messagesContainerRef.current) {
+            const { scrollTop, scrollHeight, clientHeight } = messagesContainerRef.current;
+            setIsUserAtBottom(scrollTop + clientHeight === scrollHeight);
+        }
+    };
+
     useEffect(() => {
         const usernameFromCookie = getCookie('username');
         if (usernameFromCookie) {
@@ -28,6 +36,25 @@ export default function Home() {
         }
         fetchUsers();
     }, []);
+
+    useEffect(() => {
+        if (selectedUser) {
+            const intervalId = setInterval(() => {
+                fetchMessages(selectedUser.username);
+                checkIfUserAtBottom(); // Vérifier si l'utilisateur est en bas
+            }, 500);
+
+            return () => clearInterval(intervalId); // Clean-up
+        }
+
+        return () => {};
+    }, [selectedUser]);
+
+    useEffect(() => {
+        if (isUserAtBottom && messagesEndRef.current) {
+            messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+        }
+    }, [messages, isUserAtBottom]);
 
     const fetchUsers = async () => {
         try {
@@ -74,7 +101,7 @@ export default function Home() {
         }
     
         try {
-            const response = await axios.get(`${DEFAULT_TASKS_URL}/messages/search?keyword=${searchTerm}`);
+            const response = await axios.get(`${DEFAULT_TASKS_URL}/messages/search/${username}?keyword=${searchTerm}`);
             if (response.status === 200) {
                 if (response.data.length === 0) {
                     setSearchResults([]);
@@ -198,7 +225,7 @@ export default function Home() {
                     <div>
                         <h3>Conversation avec {selectedUser.username} :</h3>
                         {messages.length > 0 ? (
-                            <ul className="messages-container" ref={messagesContainerRef}>
+                            <ul className="messages-container" ref={messagesContainerRef} onScroll={checkIfUserAtBottom}>>
                                 {formatMessages(messages).map((item, index) =>
                                     item.type === "date" ? (
                                         <li key={index} className="date-separator">
