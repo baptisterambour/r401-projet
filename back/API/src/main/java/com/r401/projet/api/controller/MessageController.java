@@ -5,6 +5,7 @@ import com.r401.projet.api.model.ChatMessage;
 import com.r401.projet.api.model.UserData;
 import com.r401.projet.api.service.MessageService;
 import com.r401.projet.api.service.UserService;
+import jakarta.websocket.server.PathParam;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -88,9 +89,9 @@ public class MessageController {
      * @param keyword Le mot-clé à rechercher
      * @return Liste des messages ou 404 si aucun message ne correspond
      */
-    @GetMapping("/search")
-    public ResponseEntity<List<ChatMessageDTO>> searchMessages(@RequestParam String keyword) {
-        List<ChatMessageDTO> messages = messageService.searchMessagesByKeyword(keyword);
+    @GetMapping("/search/{user}")
+    public ResponseEntity<List<ChatMessageDTO>> searchMessages(@PathVariable String user, @RequestParam String keyword) {
+        List<ChatMessageDTO> messages = messageService.searchMessagesByKeyword(user, keyword);
         if (messages.isEmpty()) {
             return ResponseEntity.notFound().build();
         } else {

@@ -7,6 +7,7 @@ export default function CreateUser() {
     const [username, setUsername] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [showWrongAttribute, setShowWrongAttribute] = useState(false);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -18,15 +19,19 @@ export default function CreateUser() {
         };
 
         try {
-            await axios.post(`${DEFAULT_TASKS_URL}/create`, userData);
+            const response = await axios.post(`${DEFAULT_TASKS_URL}/create`, userData);
+            if (response.status === 201) {
+                window.location.reload();
+            }
         } catch (error) {
-            console.error("Error creating user:", error);
+            setShowWrongAttribute(true);
         }
     };
 
     return (
         <div>
             <form onSubmit={handleSubmit} className="space-y-4 max-w-md mx-auto bg-white p-6 rounded shadow-md">
+                {showWrongAttribute && <p>Le compte n'a pas pu être crée, veuillez reessayer</p>}
                 <input type="text" id="username" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Nom d'utilisateur" className="border p-2 w-full mb-2" required />
                 <input type="text" id="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" className="border p-2 w-full mb-2" required />
                 <input type="password" id="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mot de passe" className="border p-2 w-full mb-2" required />

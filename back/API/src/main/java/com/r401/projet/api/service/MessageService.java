@@ -136,8 +136,8 @@ public class MessageService {
      * @param keyword Le mot-clé à rechercher
      * @return Liste des messages contenant le mot-clé
      */
-    public List<ChatMessageDTO> searchMessagesByKeyword(String keyword) {
-        Optional<List<ChatMessage>> messages = messageRepository.findMessagesByContent(keyword);
+    public List<ChatMessageDTO> searchMessagesByKeyword(String username, String keyword) {
+        Optional<List<ChatMessage>> messages = messageRepository.findMessagesByContent(username, keyword);
 
         if (messages.isEmpty()) {
             return new ArrayList<>();
