@@ -225,7 +225,7 @@ export default function Home() {
                     <div>
                         <h3>Conversation avec {selectedUser.username} :</h3>
                         {messages.length > 0 ? (
-                            <ul className="messages-container" ref={messagesContainerRef} onScroll={checkIfUserAtBottom}>>
+                            <ul className="messages-container" ref={messagesContainerRef} onScroll={checkIfUserAtBottom}>
                                 {formatMessages(messages).map((item, index) =>
                                     item.type === "date" ? (
                                         <li key={index} className="date-separator">
