@@ -4,6 +4,11 @@ import com.r401.projet.api.model.UserData;
 import com.r401.projet.api.repository.UserRepository;
 import org.springframework.stereotype.Component;
 
+/**
+ * Classe d'initialisation des utilisateurs de test.
+ * Cette classe est responsable de la création des utilisateurs de base
+ * au démarrage de l'application si la base de données est vide.
+ */
 @Component
 public class UserInitializer {
     private final UserRepository userRepository;
@@ -12,6 +17,11 @@ public class UserInitializer {
         this.userRepository = userRepository;
     }
 
+    /**
+     * Initialise les utilisateurs de test dans la base de données.
+     * Crée plusieurs utilisateurs avec des identifiants prédéfinis
+     * si la base de données est vide.
+     */
     public void init() {
         if(userRepository.count() == 0) {
             UserData user = new UserData("Test","1234","test@test.com");

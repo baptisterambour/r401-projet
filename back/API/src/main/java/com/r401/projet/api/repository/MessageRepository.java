@@ -43,4 +43,12 @@ public interface MessageRepository extends JpaRepository<ChatMessage, Long> {
         ORDER BY m.timestamp DESC
     """)
     Optional<List<ChatMessage>> findMessagesByContent(@Param("keyword") String keyword);
+
+    @Query("""
+        SELECT m
+        FROM ChatMessage m
+        WHERE m.sender.username LIKE :username
+        ORDER BY m.timestamp DESC
+    """)
+    Optional<List<ChatMessage>> findAllMessageByUsername(@Param("username") String username);
 }
